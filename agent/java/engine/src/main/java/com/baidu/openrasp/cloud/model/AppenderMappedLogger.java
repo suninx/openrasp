@@ -1,5 +1,12 @@
 package com.baidu.openrasp.cloud.model;
 
+/**
+ * 中文说明: AppenderMappedLogger 云控注册、心跳、配置同步、统计上报和远程日志通道。
+ *
+ * 所属位置: agent/java/engine/src/main/java/com/baidu/openrasp/cloud/model/AppenderMappedLogger.java。
+ * 阅读重点: 关注注册状态、请求重试、线程生命周期和云端配置对本地运行态的影响。
+ * 该注释只解释职责和边界, 不改变任何运行时逻辑。
+ */
 
 public enum AppenderMappedLogger {
     ROOT("root", "RASP", "/logs/rasp/rasp.log"),

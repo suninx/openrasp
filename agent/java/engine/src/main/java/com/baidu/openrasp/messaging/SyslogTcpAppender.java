@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.baidu.openrasp.messaging;
 
 import org.apache.log4j.AppenderSkeleton;
@@ -31,6 +30,19 @@ import java.net.*;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+
+/**
+ * 通过 TCP 发送 Syslog 格式日志的 Log4j Appender。
+ *
+ * 中文说明:
+ * 该类基于 Log4j AppenderSkeleton 改造远程日志发送能力,
+ * 负责维护 syslog facility、远端地址端口、重连线程和可选 header。
+ * append() 写入失败时会进入错误处理和重连流程, 不能在业务请求线程中长时间阻塞。
+ *
+ * 阅读重点:
+ * 关注 connect/cleanUp/append/Connector 之间的生命周期关系,
+ * 以及 reconnectionDelay、socketTimeout 对云控日志上传可靠性的影响。
+ */
 
 public class SyslogTcpAppender extends AppenderSkeleton {
 
@@ -674,7 +686,6 @@ public class SyslogTcpAppender extends AppenderSkeleton {
      * @return local host name
      * @since 1.2.15
      */
-
 
     private String getLocalHostname() {
         if (localHostname == null) {

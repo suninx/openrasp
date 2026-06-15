@@ -46,79 +46,167 @@ import java.util.Set;
 
 
 /**
- * Created by tyy on 3/27/17.
- * 项目配置类，通过解析conf/rasp.property文件来加载配置
- * 若没有找到配置文件使用默认值
+ * OpenRASP 全局配置管理类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>解析 conf/openrasp.yml 配置文件</li>
+ *   <li>提供所有配置项的访问接口</li>
+ *   <li>支持配置文件的热更新（通过文件监控）</li>
+ *   <li>支持云控配置的动态下发</li>
+ *   <li>维护全局 LRU 缓存实例</li>
+ * </ul>
+ *
+ * <p>设计模式：单例模式 + 观察者模式</p>
+ * <ul>
+ *   <li>单例模式：通过 static final instance 保证全局唯一</li>
+ *   <li>观察者模式：实现 FileScanListener 监听配置文件变化</li>
+ * </ul>
+ *
+ * <p>配置来源优先级：</p>
+ * <ol>
+ *   <li>云控下发配置（cloud.enable=true 时）</li>
+ *   <li>本地配置文件（openrasp.yml）</li>
+ *   <li>默认值（ConfigItem 中定义）</li>
+ * </ol>
+ *
+ * @see ConfigItem
+ * @see ConfigSetter
+ * @see CustomResponseHtml
  */
 public class Config extends FileScanListener {
 
+    /** SQL异常错误码最大数量限制 */
     static final int MAX_SQL_EXCEPTION_CODES_COUNT = 100;
+    /** 日志正则表达式最大数量 */
     static final int MAX_LOG_REGEX_COUNT = 20;
+    /** 日志正则表达式最大长度 */
     static final int MAX_LOG_REGEX_LENGTH = 200;
+    /** 配置目录名称 */
     static final String CONFIG_DIR_NAME = "conf";
+    /** 配置文件名称 */
     static final String CONFIG_FILE_NAME = "openrasp.yml";
     public static final Logger LOGGER = Logger.getLogger(Config.class.getName());
+    /** 文件监控模式：jnotify（文件系统事件）、scan（定时扫描）、disable（禁用） */
     public static final String[] FILE_MONITOR_MODE = new String[]{"jnotify", "scan", "disable"};
+    /** RASP 安装根目录 */
     public static String baseDirectory;
+    /** 文件监控 watch ID */
     static Object watchId;
-    //全局lru的缓存
+    /** 初始化完成标记 */
     private static boolean isInit = false;
+    /** 全局 LRU 缓存，用于 SQL 等检测结果缓存 */
     public static LRUCache<Object, String> commonLRUCache;
 
+    /** 配置文件目录路径 */
     String configFileDir;
+    /** 插件调用栈最大深度（用于反射监控等场景） */
     int pluginMaxStack;
+    /** 插件执行超时时间（毫秒） */
     long pluginTimeout;
+    /** 请求体最大保存字节数 */
     int bodyMaxBytes;
+    /** SQL 慢查询最小行数阈值 */
     int sqlSlowQueryMinCount;
+    /** 需要忽略的 Hook 点类型列表 */
     String[] ignoreHooks;
+    /** 反射监控的方法列表 */
     String[] reflectionMonitorMethod;
+    /** 拦截后的重定向 URL */
     String blockUrl;
+    /** 需要注入自定义 HTML 的 URL 前缀 */
     String injectUrlPrefix;
+    /** 请求参数编码 */
     String requestParamEncoding;
+    /** OGNL 表达式最小长度（用于 OGNL 注入检测） */
     int ognlMinLength;
+    /** 拦截响应状态码 */
     int blockStatusCode;
+    /** 调试级别（0=关闭，>0=开启） */
     int debugLevel;
+    /** 算法检测配置（JSON 格式） */
     JsonObject algorithmConfig;
+    /** JSON 类型响应的拦截内容模板 */
     String blockJson;
+    /** XML 类型响应的拦截内容模板 */
     String blockXml;
+    /** HTML 类型响应的拦截内容模板 */
     String blockHtml;
+    /** 是否启用插件过滤（文件不存在时是否进入检测） */
     boolean pluginFilter;
+    /** 自定义客户端 IP 请求头名称 */
     String clientIp;
+    /** 云控开关 */
     boolean cloudSwitch;
+    /** 云控服务器地址 */
     String cloudAddress;
+    /** 云控应用 ID */
     String cloudAppId;
+    /** 云控应用密钥 */
     String cloudAppSecret;
+    /** SQL LRU 缓存容量 */
     int sqlCacheCapacity;
+    /** Syslog 开关 */
     boolean syslogSwitch;
+    /** Syslog 服务器地址 */
     String syslogUrl;
+    /** Syslog 标签 */
     String syslogTag;
+    /** Syslog 重连间隔（毫秒） */
     int syslogReconnectInterval;
+    /** 是否禁用全部 Hook 点（云控使用） */
     boolean hookWhiteAll;
+    /** 日志最大突发数量 */
     int logMaxBurst;
+    /** 云控心跳间隔（秒） */
     int heartbeatInterval;
+    /** Syslog facility 值 */
     int syslogFacility;
+    /** 是否启用 Java 反编译 */
     boolean decompileEnable;
+    /** 自定义响应头 Map */
     Map<Object, Object> responseHeaders;
+    /** 日志最大备份天数 */
     int logMaxBackUp;
+    /** 依赖检查上报间隔（秒） */
     int dependencyCheckInterval;
+    /** 是否启用依赖检查 */
     boolean dependencyCheckEnable;
+    /** 弱密码列表（用于服务器弱口令检测） */
     List<String> securityWeakPasswords;
+    /** 是否禁用全部 Hook 点（CPU 熔断使用） */
     boolean disableHooks;
+    /** 是否启用 CPU 使用率熔断 */
     boolean cpuUsageEnable;
+    /** CPU 使用率阈值百分比 */
     int cpuUsagePercent;
+    /** CPU 使用率检查间隔（秒） */
     int cpuUsageCheckInterval;
+    /** 是否验证 HTTPS 证书 */
     boolean isHttpsVerifyPeer;
+    /** RASP 实例唯一标识 */
     String raspId;
+    /** SQL 错误码配置（按数据库类型分类） */
     Map<String, Set<String>> sqlErrorCodes;
+    /** SQL 状态码配置（按数据库类型分类） */
     Map<String, Set<String>> sqlErrorStates;
+    /** 敏感日志正则表达式 Map */
     Map<String, String> logSensitiveRegex;
+    /** LRU 内容匹配开关 */
     boolean lruCompareEnable;
+    /** LRU 匹配最大字节数 */
     int lruCompareLimit;
+    /** 响应采样间隔（秒） */
     int responseSamplerInterval;
+    /** 响应采样突发数量 */
     int responseSamplerBurst;
+    /** IAST（交互式应用安全测试）开关 */
     boolean iastEnable;
+    /** 文件监控模式 */
     String fileMonitorMode;
+    /** 文件监控扫描间隔（秒） */
     long fileMonitorInterval;
+    /** 配置单例实例 */
     static Config instance;
 
 
@@ -890,11 +978,27 @@ public class Config extends FileScanListener {
     //--------------------------统一的配置处理------------------------------------
 
     /**
-     * 统一配置接口,通过 js 更改配置的入口
+     * 统一配置设置接口
      *
-     * @param item  配置项
-     * @param value 配置值
+     * <p>所有配置修改的入口方法，支持以下来源：</p>
+     * <ul>
+     *   <li>本地配置文件加载（isInit=true）</li>
+     *   <li>云控配置下发（isInit=false）</li>
+     *   <li>JavaScript 插件动态修改</li>
+     * </ul>
+     *
+     * <p>特殊处理：</p>
+     * <ul>
+     *   <li>rasp.id 在运行时不允许修改</li>
+     *   <li>配置值类型统一转换为 String/Map/List</li>
+     *   <li>配置修改失败时记录警告日志</li>
+     * </ul>
+     *
+     * @param item    配置项枚举
+     * @param value   配置值
+     * @param isInit  是否为初始化阶段
      * @return 是否配置成功
+     * @throws Exception 配置异常
      */
     public boolean setConfig(ConfigItem item, Object value, boolean isInit) throws Exception {
         try {

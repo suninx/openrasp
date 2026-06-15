@@ -22,11 +22,19 @@ import java.util.Date;
 import java.util.TimeZone;
 
 /**
- * Created by lxk on 17-3-31.
- * 时间信息格式化工具类
+ * 时间格式化工具类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>提供 ISO 8601 格式的时间字符串生成</li>
+ *   <li>用于日志时间戳和云控通信</li>
+ * </ul>
+ *
+ * <p>ISO 8601 格式：yyyy-MM-dd'T'HH:mm:ss'Z'（UTC 时区）</p>
  */
 public class TimeUtils {
 
+    /** 一天的毫秒数 */
     public static final int DAY_MILLISECOND = 86400000;
 
     /**

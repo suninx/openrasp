@@ -22,18 +22,37 @@ import java.lang.reflect.Method;
 import java.security.ProtectionDomain;
 
 /**
- * Created by tyy on 19-2-12.
+ * Oracle WebLogic 服务器探测器
+ *
+ * 标识类: weblogic/servlet/internal/WebAppServletContext
+ * 版本获取: 通过 ClassLoader.getPackage("weblogic").getImplementationVersion()
+ *
+ * WebLogic 是 Oracle 推出的商业 Java EE 应用服务器,
+ * 广泛用于企业级大型应用部署
  */
 public class WeblogicDetector extends ServerDetector {
+
+    /**
+     * 判断是否为 WebLogic 标识类
+     * WebAppServletContext 是 WebLogic Servlet 容器的核心上下文类
+     */
     @Override
     public boolean isClassMatched(String className) {
         return "weblogic/servlet/internal/WebAppServletContext".equals(className);
     }
 
+    /**
+     * 提取 WebLogic 版本信息
+     *
+     * @param classLoader WebLogic 类的 ClassLoader
+     * @param domain      保护域
+     * @return true 始终返回 true, 表示成功识别为 WebLogic
+     */
     @Override
     public boolean handleServerInfo(ClassLoader classLoader, ProtectionDomain domain) {
         String serverVersion = "";
         try {
+            // 通过 weblogic 包的实现版本获取服务器版本号
             Method getPackageMethod = ClassLoader.class.getDeclaredMethod("getPackage", String.class);
             getPackageMethod.setAccessible(true);
             Package weblogicBootPackage = (Package) getPackageMethod.invoke(classLoader, "weblogic");

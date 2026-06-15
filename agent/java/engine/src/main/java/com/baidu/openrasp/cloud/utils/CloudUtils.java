@@ -41,6 +41,17 @@ import java.util.Set;
  * @description: 云控工具类
  * @author: anyang
  * @create: 2018/09/17 17:40
+ *
+ * 中文说明:
+ * CloudUtils 集中处理云控响应解析、云控入口开关校验、响应状态判定、
+ * data 字段取值和错误信息格式化。它位于 Register、KeepAlive、
+ * StatisticsReport 等云控请求类的公共路径上, 因此只做轻量转换和校验,
+ * 不保存任务状态。
+ *
+ * 阅读重点:
+ * 1. GenericResponse 的反序列化会保留 data 中的 JsonElement, 后续再按 key 转 Map。
+ * 2. checkCloudControlEnter 同时校验 rasp_id、云控地址、appId 和 appSecret。
+ * 3. checkResponse 以 HTTP 2xx 且业务 status 为 0 作为成功条件。
  */
 public class CloudUtils {
     public static String convertInputStreamToJsonString(InputStream inputStream) {

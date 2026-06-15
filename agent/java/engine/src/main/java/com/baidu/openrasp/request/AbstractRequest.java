@@ -28,22 +28,57 @@ import java.io.UnsupportedEncodingException;
 import java.util.*;
 
 /**
- * Created by zhuming01 on 6/23/17.
- * All rights reserved
- * 为不同服务器的不同请求hook点做出的统一格式抽象类
+ * HTTP 请求抽象基类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>为不同服务器（Tomcat/JBoss/Jetty/WebLogic 等）的请求对象提供统一抽象</li>
+ *   <li>定义请求信息的访问接口（URL、参数、Header 等）</li>
+ *   <li>管理请求体的读取和缓存</li>
+ *   <li>提供请求 ID 生成和管理</li>
+ * </ul>
+ *
+ * <p>设计模式：适配器模式（Adapter Pattern）</p>
+ * <p>将不同服务器的 HttpServletRequest/CoyoteRequest 等适配为统一接口，
+ * 使插件检测逻辑无需关心底层服务器差异。</p>
+ *
+ * <p>实现类：</p>
+ * <ul>
+ *   <li>{@link HttpServletRequest} - 适配 javax.servlet.http.HttpServletRequest</li>
+ *   <li>{@link CoyoteRequest} - 适配 org.apache.coyote.Request（Tomcat 内部）</li>
+ *   <li>{@link DubboRequest} - 适配 Apache Dubbo RPC 请求</li>
+ *   <li>{@link EmptyRequest} - 空请求（非请求线程检测时使用）</li>
+ * </ul>
+ *
+ * @see HttpServletRequest
+ * @see CoyoteRequest
+ * @see DubboRequest
+ * @see EmptyRequest
  */
 public abstract class AbstractRequest {
+    /** 空参数类型数组，用于无参方法反射调用 */
     protected static final Class[] EMPTY_CLASS = new Class[]{};
+    /** String 参数类型数组，用于单 String 参数方法反射调用 */
     protected static final Class[] STRING_CLASS = new Class[]{String.class};
+    /** 原始请求对象（类型取决于服务器实现） */
     protected Object request;
+    /** 输入流对象（用于读取请求体） */
     protected Object inputStream = null;
+    /** 字符读取器对象 */
     protected Object charReader = null;
+    /** 请求体字节输出流（二进制格式） */
     protected ByteArrayOutputStream bodyOutputStream = null;
+    /** 请求体字符输出流（文本格式） */
     protected CharArrayWriter bodyWriter = null;
+    /** 请求体最大保存字节数 */
     protected int maxBodySize = 4096;
+    /** 请求唯一标识（UUID 格式，去除横线） */
     protected String requestId;
+    /** 是否可以获取参数（在参数解析 Hook 之后才允许） */
     protected boolean canGetParameter = false;
+    /** 表单项缓存（multipart/form-data 解析结果） */
     protected HashMap<String, String[]> formItemCache = null;
+    /** 文件上传项缓存 */
     protected LinkedList<RequestFileItem> fileParamCache = null;
 
     /**

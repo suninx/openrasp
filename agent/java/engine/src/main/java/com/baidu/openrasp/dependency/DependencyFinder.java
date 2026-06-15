@@ -35,9 +35,29 @@ import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 
 /**
- * @description: 收集服务器部署项目的依赖信息
- * @author: anyang
- * @create: 2019/04/19 14:15
+ * 依赖信息收集器
+ *
+ * 职责:
+ * 1. 在 JVM 加载 JAR 文件时, 记录 JAR 路径 (通过 addJarPath)
+ * 2. 扫描所有已加载的 JAR 文件, 提取依赖信息 (通过 getDependencySet)
+ * 3. 支持从三种来源提取依赖信息:
+ *    - pom.properties: Maven 项目标准元数据 (优先级最高)
+ *    - MANIFEST.MF: Java 标准 JAR 清单文件
+ *    - 嵌套 JAR: WAR/EAR 中嵌套的 JAR 文件
+ *
+ * 依赖信息提取策略:
+ *   pom.properties > MANIFEST implementation-* > MANIFEST specification-* > MANIFEST bundle-*
+ *
+ * 并发安全:
+ * - 使用 ConcurrentSkipListSet 存储 JAR 路径, 线程安全
+ * - 最大缓存 10000 个 JAR 路径, 防止内存溢出
+ *
+ * 调用时机:
+ * - addJarPath: 在 ClassTransformer 中每次加载新类时调用
+ * - getDependencySet: 由 DependencyReport 定时任务调用
+ *
+ * @author anyang
+ * @create 2019/04/19
  */
 public class DependencyFinder {
     public static final Logger LOGGER = Logger.getLogger(DependencyFinder.class.getPackage().getName() + ".log");
@@ -186,7 +206,7 @@ public class DependencyFinder {
             {
 
             }
-        }      
+        }
 
         return dependency;
     }

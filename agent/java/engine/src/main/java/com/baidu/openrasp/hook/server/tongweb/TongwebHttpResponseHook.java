@@ -23,9 +23,9 @@ public class TongwebHttpResponseHook extends ServerOutputCloseHook {
             clazzName = className;
             return true;
         }
-        return false;	
+        return false;
     }
-    
+
 	@Override
 	protected void hookMethod(CtClass ctClass, String src) throws NotFoundException, CannotCompileException {
         insertBefore(ctClass, "finishResponse", "()V", src);

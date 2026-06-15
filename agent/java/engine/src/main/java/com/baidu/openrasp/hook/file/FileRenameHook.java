@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.baidu.openrasp.hook.file;
 
 import com.baidu.openrasp.HookHandler;

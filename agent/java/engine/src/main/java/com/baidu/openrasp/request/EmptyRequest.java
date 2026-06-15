@@ -21,9 +21,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Created by tyy on 18-5-11.
+ * 空请求实现类
  *
- * 空请求实体，用于匹配非请求检测
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>用于非请求线程中的安全检测（如定时任务、后台线程）</li>
+ *   <li>所有请求相关方法返回 null</li>
+ *   <li>仅提供基本的服务器上下文信息（language=java）</li>
+ * </ul>
+ *
+ * @see AbstractRequest
  */
 public class EmptyRequest extends AbstractRequest {
 

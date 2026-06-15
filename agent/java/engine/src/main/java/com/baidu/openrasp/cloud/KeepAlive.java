@@ -37,9 +37,26 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * @description: 创建rasp与云控的心跳线程并初始化rasp的config
- * @author: anyang
- * @create: 2018/09/17 16:55
+ * 云控心跳任务
+ *
+ * 职责:
+ * 1. 定期向云控中心发送心跳请求, 保持 Agent 在线状态
+ * 2. 接收云控中心下发的配置更新 (config) 和插件更新 (plugin)
+ * 3. 动态应用配置变更: 日志路径、限速参数、Syslog 开关等
+ * 4. 当云控中心返回 RASP_NOT_FOUND 时, 自动触发重新注册
+ * 5. 依赖检查功能: 在心跳任务中启动 DependencyReport 线程
+ *
+ * 心跳间隔: 由配置项 cloud.heartbeat_interval 控制 (默认 30 秒)
+ *
+ * 配置更新流程:
+ *   心跳响应 -> 解析 config/plugin 字段
+ *     -> 更新 Config 配置
+ *     -> 更新 DynamicConfigAppender (日志路径/限速/Syslog)
+ *     -> 更新插件脚本 (JS.UpdatePlugin)
+ *     -> 更新成功后立即发送一次心跳确认
+ *
+ * @author anyang
+ * @create 2018/09/17
  */
 public class KeepAlive extends CloudTimerTask {
 

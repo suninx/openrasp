@@ -19,15 +19,41 @@ package com.baidu.openrasp.dependency;
 import java.util.Arrays;
 
 /**
- * @description: 保存依赖信息类
- * @author: anyang
- * @create: 2019/04/19 12:03
+ * 依赖信息模型
+ *
+ * 职责:
+ * 保存从 JAR 文件中提取的项目依赖信息, 包含:
+ * - product: 依赖名称 (如 spring-core, log4j)
+ * - version: 依赖版本号 (如 5.3.0)
+ * - vendor: 依赖厂商/组织 (如 org.springframework)
+ * - path: JAR 文件路径
+ * - source: 信息来源 (pom/manifest_implementation/manifest_specification/manifest_bundle)
+ *
+ * 用于云控中心的漏洞匹配: 云控根据已知漏洞库检查项目中是否存在有漏洞的依赖
+ *
+ * 信息提取优先级:
+ * 1. pom.properties (Maven 构建的 JAR)
+ * 2. MANIFEST.MF implementation-* 属性
+ * 3. MANIFEST.MF specification-* 属性
+ * 4. MANIFEST.MF bundle-* 属性 (OSGi)
+ *
+ * @author anyang
+ * @create 2019/04/19
  */
 public class Dependency {
+    /** 依赖名称 (artifactId / implementation-title) */
     public final String product;
+
+    /** 依赖版本号 */
     public final String version;
+
+    /** 依赖厂商/组织 (groupId / implementation-vendor) */
     public final String vendor;
+
+    /** JAR 文件路径 */
     public final String path;
+
+    /** 信息来源标识 */
     public final String source;
 
     public Dependency(String product, String version, String vendor, String path, String source) {

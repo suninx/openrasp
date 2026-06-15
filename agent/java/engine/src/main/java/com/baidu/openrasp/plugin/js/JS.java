@@ -50,6 +50,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * JavaScript 插件运行时管理入口。
+ *
+ * 中文说明:
+ * 该类负责初始化 V8 worker、加载本地插件、监听插件目录变化,
+ * 并把 Hook 侧收集的 CheckParameter 序列化后交给 V8.Check 执行。
+ * 检测结果会被转换为 AttackInfo/EventInfo, 供后续告警、阻断和日志流程使用。
+ *
+ * 关键边界:
+ * 1. Initialize/Dispose 会切换文件监听和 V8 回调, 调用时需要避免 Hook 重入。
+ * 2. Check 会基于部分高频类型使用 LRU 去重, 避免重复参数持续进入插件引擎。
+ * 3. 云控开启时不从本地插件目录热加载, 插件来源由云控同步流程接管。
+ */
+
 public class JS {
     public static final Logger PLUGIN_LOGGER = Logger.getLogger(JS.class.getPackage().getName() + ".log");
     public static final Logger LOGGER = Logger.getLogger(JS.class.getPackage().getName());

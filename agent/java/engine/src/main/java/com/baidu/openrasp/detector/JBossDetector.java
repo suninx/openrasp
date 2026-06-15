@@ -24,26 +24,49 @@ import java.net.URLDecoder;
 import java.security.ProtectionDomain;
 
 /**
- * Created by tyy on 19-2-12.
+ * JBoss AS 服务器探测器
  *
- * Jboss 服务器探测
+ * 标识类: org/jboss/Main
+ * 版本获取: 通过 ClassLoader.getPackage("org.jboss").getSpecificationVersion()
+ *
+ * JBoss AS (Application Server) 是 Red Hat 推出的 Java EE 应用服务器,
+ * 此探测器用于检测 JBoss AS 4.x/5.x/6.x 版本
+ *
+ * 特殊处理:
+ * - 自动从 JAR 路径推算 JBoss Home 目录并设置系统属性 jboss.home.dir
+ * - 路径向上两级 (parentFile.getParentFile()) 因为标识类位于 bin/run.jar 中
  */
 public class JBossDetector extends ServerDetector {
 
+    /**
+     * 判断是否为 JBoss AS 标识类
+     * org.jboss.Main 是 JBoss AS 4.x/5.x/6.x 的启动入口类
+     */
     @Override
     public boolean isClassMatched(String className) {
         return "org/jboss/Main".equals(className);
     }
 
+    /**
+     * 提取 JBoss AS 版本信息
+     *
+     * @param classLoader JBoss 类的 ClassLoader
+     * @param domain      保护域, 用于推算 JBoss Home 目录
+     * @return true 始终返回 true, 表示成功识别为 JBoss
+     */
     @Override
     public boolean handleServerInfo(ClassLoader classLoader, ProtectionDomain domain) {
         String serverVersion = "";
         try {
+            // 从代码来源路径推算 JBoss Home 目录
+            // 例如: /opt/jboss/bin/run.jar -> /opt/jboss
             String path = domain.getCodeSource().getLocation().getFile();
             path = URLDecoder.decode(path, "UTF-8");
             File runJar = new File(path);
             File homeFile = runJar.getParentFile().getParentFile();
+            // 设置 jboss.home.dir 系统属性供后续使用
             System.setProperty("jboss.home.dir", homeFile.getCanonicalPath());
+            // 通过包信息获取 JBoss 规范版本
             Method getPackageMethod = ClassLoader.class.getDeclaredMethod("getPackage", String.class);
             getPackageMethod.setAccessible(true);
             Package jbossBootPackage = (Package) getPackageMethod.invoke(classLoader, "org.jboss");

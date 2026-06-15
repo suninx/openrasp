@@ -26,6 +26,12 @@ import static com.baidu.rasp.App.*;
  * @author anyang
  * @Description:
  * @date 2018/4/25 19:34
+ *
+ * 中文说明: LinuxUninstallerFactory 按不同服务器和操作系统清理启动参数、恢复备份文件, 并处理重复卸载场景。
+ *
+ * 所属位置: rasp-install/java/src/main/java/com/baidu/rasp/uninstall/linux/LinuxUninstallerFactory.java。
+ * 阅读重点: 关注启动脚本标记位、备份/恢复逻辑、重复执行时的幂等性和平台差异。
+ * 该注释只解释职责和边界, 不改变任何运行时逻辑。
  */
 public class LinuxUninstallerFactory extends UninstallerFactory {
 

@@ -26,12 +26,30 @@ import java.net.URLClassLoader;
 import java.net.URLDecoder;
 
 /**
- * Created by tyy on 18-1-23.
+ * 模块加载器
  *
- * 用于加载和初始化引擎模块
+ * 职责:
+ * 1. 确定 RASP 的安装目录 (baseDirectory)
+ * 2. 加载和初始化引擎模块 (rasp-engine.jar)
+ * 3. 处理 JBoss/Wildfly 的特殊启动配置
+ * 4. 判断 JDK 版本 (JDK 8 vs JDK 9+ 模块化)
+ * 5. 支持 Agent 的安装和卸载操作
+ *
+ * 静态初始化:
+ * - 通过类路径解析 RASP 安装目录
+ * - 获取 ExtClassLoader 作为模块类加载器的父加载器
+ *
+ * JBoss 兼容性处理:
+ * - 设置 jboss.modules.system.pkgs 系统属性, 将 RASP 包暴露给 JBoss 模块系统
+ * - 设置 java.util.logging.manager 使用 JBoss LogManager
+ * - 预加载 JBoss 日志和 Servlet API 相关 JAR
+ *
+ * @author tyy
+ * @create 2018-01-23
  */
 public class ModuleLoader {
 
+    /** 引擎模块 JAR 文件名 */
     public static final String ENGINE_JAR = "rasp-engine.jar";
 
     private static ModuleContainer engineContainer;

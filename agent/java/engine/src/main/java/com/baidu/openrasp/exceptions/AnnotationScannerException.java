@@ -17,11 +17,24 @@
 package com.baidu.openrasp.exceptions;
 
 /**
- * @description: 扫描特定注解异常类
- * @author: anyang
- * @create: 2018/08/30 17:36
+ * 注解扫描异常类
+ *
+ * 职责:
+ * 在扫描 Java 类中的特定注解时, 如果发生异常则抛出此异常
+ *
+ * 使用场景:
+ * 当 RASP 需要扫描应用中的注解 (如 Servlet 注解) 时,
+ * 如果类加载或注解解析失败, 抛出此异常
+ *
+ * @author anyang
+ * @create 2018/08/30
  */
 public class AnnotationScannerException extends RuntimeException {
+    /**
+     * 构造器, 包装原始异常
+     *
+     * @param cause 原始异常
+     */
     public AnnotationScannerException(Throwable cause) {
         super(cause);
     }

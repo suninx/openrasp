@@ -23,16 +23,38 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * 　　* @Description: 实现对sql的LRU缓存
- * 　　* @author anyang
- * 　　* @date 2018/6/20 11:05
+ * LRU（最近最少使用）缓存实现
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>基于 LinkedHashMap 实现 LRU 淘汰策略</li>
+ *   <li>使用 ReentrantLock 保证线程安全</li>
+ *   <li>主要用于 SQL 检测结果缓存，避免重复检测相同 SQL</li>
+ * </ul>
+ *
+ * <p>设计模式：装饰器模式</p>
+ * <p>在 LinkedHashMap 基础上添加线程安全和容量限制功能。</p>
+ *
+ * <p>使用场景：</p>
+ * <ul>
+ *   <li>SQL 注入检测结果缓存</li>
+ *   <li>其他需要去重的检测场景</li>
+ * </ul>
+ *
+ * @param <K> 缓存键类型
+ * @param <V> 缓存值类型
+ * @see Config#getSqlCacheCapacity()
  */
 public class LRUCache<K, V> {
 
+    /** HashMap 负载因子 */
     private static final float HASH_TABLE_LOAD_FACTOR = 0.75f;
 
+    /** 底层 LinkedHashMap（accessOrder=true 实现 LRU） */
     private LinkedHashMap<K, V> map;
+    /** 缓存最大容量 */
     private int cacheSize;
+    /** 读写锁，保证线程安全 */
     private final Lock lock = new ReentrantLock();
 
     /**

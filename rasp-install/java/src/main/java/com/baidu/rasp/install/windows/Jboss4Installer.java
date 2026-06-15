@@ -26,6 +26,12 @@ import static com.baidu.rasp.RaspError.E10001;
 
 /**
  * Created by OpenRASP on 5/15/17.
+ *
+ * 中文说明: Jboss4Installer 按不同服务器和操作系统写入启动参数、复制 Agent 文件, 并处理备份与幂等安装。
+ *
+ * 所属位置: rasp-install/java/src/main/java/com/baidu/rasp/install/windows/Jboss4Installer.java。
+ * 阅读重点: 关注启动脚本标记位、备份/恢复逻辑、重复执行时的幂等性和平台差异。
+ * 该注释只解释职责和边界, 不改变任何运行时逻辑。
  */
 public class Jboss4Installer extends BaseStandardInstaller {
 

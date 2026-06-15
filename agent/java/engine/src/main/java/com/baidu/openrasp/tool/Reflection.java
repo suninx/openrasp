@@ -24,9 +24,28 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 /**
- * Created by tyy on 3/27/17.
- * All rights reserved
  * 反射工具类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>提供便捷的方法反射调用接口</li>
+ *   <li>支持实例方法、静态方法的反射调用</li>
+ *   <li>支持私有字段的反射访问</li>
+ *   <li>自动处理方法的可访问性设置</li>
+ * </ul>
+ *
+ * <p>使用场景：</p>
+ * <p>OpenRASP 运行在 Java Agent 中，无法直接引用应用的类，
+ * 所有与应用代码的交互都通过反射完成。此工具类封装了反射调用的复杂性。</p>
+ *
+ * <p>典型用法：</p>
+ * <pre>
+ * // 调用 request.getMethod()
+ * String method = Reflection.invokeStringMethod(request, "getMethod", new Class[]{});
+ *
+ * // 获取私有字段
+ * Object value = Reflection.getField(object, "fieldName");
+ * </pre>
  */
 public class Reflection {
     private static final Logger LOGGER = Logger.getLogger(Reflection.class.getName());

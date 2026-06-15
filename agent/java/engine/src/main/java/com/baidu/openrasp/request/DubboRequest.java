@@ -24,9 +24,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * @author anyang
- * @Description: dubbo的request请求类
- * @date 2018/8/1315:13
+ * Apache Dubbo RPC 请求适配器
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>适配 Apache Dubbo 框架的 RPC 请求</li>
+ *   <li>大多数 HTTP 相关方法返回 null（Dubbo 不是 HTTP 协议）</li>
+ *   <li>协议标识为 "dubbo"</li>
+ *   <li>参数通过 request 对象直接传递（Map 类型）</li>
+ * </ul>
+ *
+ * @see AbstractRequest
  */
 public class DubboRequest extends AbstractRequest {
 

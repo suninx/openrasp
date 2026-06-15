@@ -19,21 +19,38 @@ package com.baidu.openrasp.cloud;
 import java.util.concurrent.*;
 
 /**
- * @description: 异步发送http请求
- * @author: anyang
- * @create: 2018/09/19 20:12
+ * 异步 HTTP 请求线程池
+ *
+ * 职责:
+ * 为 HttpAppender 提供异步发送日志到云控中心的线程池
+ * 使用 CachedThreadPool, 根据请求量自动伸缩线程数
+ *
+ * 所有线程设置为守护线程, JVM 退出时自动终止
+ *
+ * @author anyang
+ * @create 2018/09/19
  */
 public class ThreadPool {
+
+    /** 缓存线程池, 空闲线程 60 秒后自动回收 */
     private final ExecutorService threadPool;
 
     public ThreadPool() {
         threadPool = Executors.newCachedThreadPool(new CustomThreadFactory());
     }
 
+    /**
+     * 获取线程池实例
+     *
+     * @return ExecutorService 线程池
+     */
     public ExecutorService getThreadPool() {
         return threadPool;
     }
 
+    /**
+     * 自定义线程工厂, 创建守护线程
+     */
     class CustomThreadFactory implements ThreadFactory {
         @Override
         public Thread newThread(Runnable r) {

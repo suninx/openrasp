@@ -31,6 +31,15 @@ import static com.baidu.rasp.RaspError.E10002;
 /**
  * Created by OpenRASP on 5/19/17.
  * All rights reserved
+ *
+ * 中文说明:
+ * InstallerFactory 根据服务器根目录中的标志文件识别 Tomcat、JBoss、
+ * Resin、WebLogic、WildFly/JBoss EAP 等服务器, 再交给平台相关工厂
+ * 创建具体 Installer。noDetect 模式会退回 GenericInstaller, 由用户自行处理脚本。
+ *
+ * 阅读重点:
+ * detectServerName 只基于文件存在性判断服务器类型; WildFly 还会读取
+ * README.txt 或 init.d 文件名, 因此安装目录结构不完整时会返回 null。
  */
 public abstract class InstallerFactory {
 

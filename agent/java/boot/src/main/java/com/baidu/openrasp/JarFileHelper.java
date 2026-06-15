@@ -25,15 +25,27 @@ import java.util.jar.JarFile;
 
 
 /**
- * Created by tyy on 3/29/17.
- * 对jar文件操作的工具类
+ * JAR 文件操作工具类
+ *
+ * 职责:
+ * 1. 将 RASP Agent JAR 添加到 Bootstrap ClassPath, 确保优先加载
+ * 2. 获取 Agent JAR 文件的路径和所在目录路径
+ *
+ * 为什么需要添加到 Bootstrap ClassPath:
+ * - RASP 需要 Hook Java 核心类 (如 java.lang.Runtime, java.io.File 等)
+ * - 这些核心类由 Bootstrap ClassLoader 加载
+ * - 如果 RASP 的 Hook 类不在 Bootstrap ClassPath 中,
+ *   会导致 ClassNotFoundException 或 LinkageError
+ *
+ * @author tyy
+ * @create 2017-03-29
  */
 public class JarFileHelper {
 
     /**
-     * 添加jar文件到jdk的跟路径下，优先加载
+     * 将 RASP Agent JAR 添加到 Bootstrap ClassLoader 的搜索路径
      *
-     * @param inst {@link Instrumentation}
+     * @param inst Instrumentation 实例
      */
     public static void addJarToBootstrap(Instrumentation inst) throws IOException {
         String localJarPath = getLocalJarPath();
@@ -41,9 +53,12 @@ public class JarFileHelper {
     }
 
     /**
-     * 获取当前所在jar包的路径
+     * 获取当前 Agent JAR 文件的绝对路径
      *
-     * @return jar包路径
+     * 通过 Agent 类的 ProtectionDomain 获取代码来源位置,
+     * 并处理 URL 编码 (如 + 号需要特殊处理)
+     *
+     * @return JAR 文件的绝对路径
      */
     public static String getLocalJarPath() {
         URL localUrl = Agent.class.getProtectionDomain().getCodeSource().getLocation();
@@ -59,9 +74,9 @@ public class JarFileHelper {
     }
 
     /**
-     * 获取当前jar包所在的文件夹路径
+     * 获取 Agent JAR 文件所在的目录路径
      *
-     * @return jar包所在文件夹路径
+     * @return JAR 文件所在目录的绝对路径
      */
     public static String getLocalJarParentPath() {
         String jarPath = getLocalJarPath();

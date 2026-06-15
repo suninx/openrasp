@@ -29,11 +29,28 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * @description: 云端统计上报接口
- * @author: anyang
- * @create: 2018/09/28 11:21
+ * 统计数据上报任务
+ *
+ * 职责:
+ * 1. 每小时向云控中心上报 Agent 处理的请求总量
+ * 2. 使用 LRU 缓存存储历史未成功上报的数据, 确保数据不丢失
+ * 3. 上报成功后清除缓存, 失败则保留等待下次重试
+ *
+ * 上报间隔: 3600 秒 (1 小时)
+ *
+ * 上报数据格式:
+ * {
+ *   "rasp_id": "xxx",
+ *   "time": 1234567890000,  // 时间戳
+ *   "request_sum": 12345     // 请求数量
+ * }
+ *
+ * @author anyang
+ * @create 2018/09/28
  */
 public class StatisticsReport extends CloudTimerTask {
+
+    /** 上报间隔 (秒), 默认 1 小时 */
     private static final int STATISTICS_REPORT_INTERVAL = 3600;
 
     public StatisticsReport() {

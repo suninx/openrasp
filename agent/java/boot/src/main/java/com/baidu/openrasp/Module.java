@@ -19,21 +19,55 @@ package com.baidu.openrasp;
 import java.lang.instrument.Instrumentation;
 
 /**
- * Created by tyy on 18-2-1.
+ * RASP 模块接口
  *
- * 每个子模块入口都需要继承的模块
- * 模块入口类 配置在子模块 jar 包的 MANIFEST 配置中
+ * 职责:
+ * 定义 RASP 子模块的统一生命周期接口
+ * 每个子模块 (如 engine) 的入口类都需要实现此接口
+ *
+ * 模块入口类配置方式:
+ * 在子模块 JAR 包的 MANIFEST.MF 中配置:
+ *   Rasp-Module-Name: engine
+ *   Rasp-Module-Class: com.baidu.openrasp.engine.Engine
+ *
+ * 启动模式:
+ * - normal: JVM 启动时通过 -javaagent 加载 (premain)
+ * - attach: 运行时通过 Attach API 动态加载 (agentmain)
+ *
+ * 启动动作:
+ * - install: 安装 Agent (初始化 Hook 和防护)
+ * - uninstall: 卸载 Agent (移除 Hook 和清理资源)
+ *
+ * @author tyy
+ * @create 2018-02-01
  */
 public interface Module {
 
+    /** Attach 模式标识 */
     String START_MODE_ATTACH = "attach";
+
+    /** 标准启动模式标识 */
     String START_MODE_NORMAL = "normal";
 
+    /** 安装动作标识 */
     String START_ACTION_INSTALL = "install";
+
+    /** 卸载动作标识 */
     String START_ACTION_UNINSTALL = "uninstall";
 
+    /**
+     * 启动模块
+     *
+     * @param mode 启动模式 (normal/attach)
+     * @param inst Instrumentation 实例, 用于类转换和字节码操作
+     */
     void start(String mode, Instrumentation inst) throws Throwable;
 
+    /**
+     * 释放模块资源
+     *
+     * @param mode 启动模式
+     */
     void release(String mode) throws Throwable;
 
 }

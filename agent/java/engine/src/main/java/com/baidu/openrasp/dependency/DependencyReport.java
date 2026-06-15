@@ -33,9 +33,29 @@ import java.util.Map;
 import org.apache.log4j.Logger;
 
 /**
- * @description: 依赖检查上报
- * @author: anyang
- * @create: 2019/04/19 16:07
+ * 依赖信息上报任务
+ *
+ * 职责:
+ * 1. 定期收集项目中所有已加载的 JAR 依赖信息
+ * 2. 将依赖信息上报到云控中心的 /v1/agent/dependency 接口
+ * 3. 云控中心根据漏洞库检查项目中是否存在有漏洞的依赖
+ *
+ * 上报策略 (渐进式间隔):
+ * - 前 3 次: 每 15 秒上报一次 (快速收集初始依赖信息)
+ * - 第 4-6 次: 每 120 秒上报一次 (中期观察)
+ * - 之后: 使用配置项 cloud.dependency_check_interval 的值
+ *
+ * 上报数据格式:
+ * {
+ *   "rasp_id": "xxx",
+ *   "dependency": [
+ *     {"product": "spring-core", "version": "5.3.0", "vendor": "org.springframework", ...},
+ *     ...
+ *   ]
+ * }
+ *
+ * @author anyang
+ * @create 2019/04/19
  */
 public class DependencyReport extends CloudTimerTask {
 

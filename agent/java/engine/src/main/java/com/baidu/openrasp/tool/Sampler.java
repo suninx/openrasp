@@ -19,12 +19,40 @@ package com.baidu.openrasp.tool;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * 请求采样器
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>实现基于时间窗口的请求采样</li>
+ *   <li>限制每个时间窗口内的最大采样数量（burst）</li>
+ *   <li>用于控制日志上报频率，避免高频日志导致的性能问题</li>
+ * </ul>
+ *
+ * <p>工作原理：</p>
+ * <ol>
+ *   <li>每个时间窗口（interval 秒）重置计数器</li>
+ *   <li>在窗口内，每次 check() 调用计数器加 1</li>
+ *   <li>当计数器超过 burst 阈值时，返回 false（不采样）</li>
+ *   <li>当时间窗口过期时，重置计数器</li>
+ * </ol>
+ *
+ * <p>设计模式：令牌桶算法</p>
+ *
+ * @see Config#getResponseSamplerInterval()
+ * @see Config#getResponseSamplerBurst()
+ */
 public class Sampler {
 
+    /** 读写锁 */
     private Lock lock = new ReentrantLock();
+    /** 下次重置计数器的时间戳（秒） */
     private long nextClearTime = 0;
+    /** 当前窗口内的采样计数 */
     private int count = 0;
+    /** 时间窗口大小（秒） */
     private int interval;
+    /** 每个窗口最大采样数量 */
     private int burst;
 
     public Sampler() {

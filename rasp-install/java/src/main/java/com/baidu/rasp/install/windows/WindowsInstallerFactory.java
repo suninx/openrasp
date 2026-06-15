@@ -24,6 +24,12 @@ import static com.baidu.rasp.App.*;
 /**
  * Created by OpenRASP on 5/19/17.
  * All rights reserved
+ *
+ * 中文说明: WindowsInstallerFactory 按不同服务器和操作系统写入启动参数、复制 Agent 文件, 并处理备份与幂等安装。
+ *
+ * 所属位置: rasp-install/java/src/main/java/com/baidu/rasp/install/windows/WindowsInstallerFactory.java。
+ * 阅读重点: 关注启动脚本标记位、备份/恢复逻辑、重复执行时的幂等性和平台差异。
+ * 该注释只解释职责和边界, 不改变任何运行时逻辑。
  */
 public class WindowsInstallerFactory extends InstallerFactory {
     @Override

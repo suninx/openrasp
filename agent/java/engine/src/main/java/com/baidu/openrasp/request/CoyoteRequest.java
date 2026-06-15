@@ -23,9 +23,21 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Created by zhuming01 on 6/23/17.
- * All rights reserved
- * org.apache.coyote.Request类请求的的格式化接口
+ * Tomcat Coyote 请求适配器
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>适配 org.apache.coyote.Request（Tomcat 内部请求对象）</li>
+ *   <li>处理 MessageBytes 类型的转换（Tomcat 特有的字节消息类型）</li>
+ *   <li>用于在 Servlet 处理之前的早期 Hook 点获取请求信息</li>
+ * </ul>
+ *
+ * <p>使用场景：</p>
+ * <p>Tomcat 的 Coyote 层在 Servlet 之前处理请求，某些 Hook 点
+ * （如请求解析阶段）只能获取到 Coyote Request 对象。</p>
+ *
+ * @see AbstractRequest
+ * @see HttpServletRequest
  */
 public class CoyoteRequest extends AbstractRequest {
 

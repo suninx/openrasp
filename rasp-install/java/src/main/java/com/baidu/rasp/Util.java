@@ -18,6 +18,14 @@ package com.baidu.rasp;
 
 import java.io.File;
 
+/**
+ * 中文说明: Util 解析安装/卸载命令行参数, 调度平台相关安装器或卸载器并输出结果码。
+ *
+ * 所属位置: rasp-install/java/src/main/java/com/baidu/rasp/Util.java。
+ * 阅读重点: 关注公开入口、关键字段、调用方约束和失败时的降级行为。
+ * 该注释只解释职责和边界, 不改变任何运行时逻辑。
+ */
+
 public class Util {
     public static String getJavaPath() {
         return System.getProperty("java.home") + "/bin/java";

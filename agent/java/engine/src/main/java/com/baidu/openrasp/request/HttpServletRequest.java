@@ -29,12 +29,28 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Created by zhuming01 on 6/15/17.
- * All rights reserved
- * javax.servlet.http.HttpServletRequest类请求的统一格式接口
+ * Servlet HTTP 请求适配器
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>适配 javax.servlet.http.HttpServletRequest 接口</li>
+ *   <li>通过反射调用原始请求对象的方法，避免直接依赖 Servlet API</li>
+ *   <li>处理 WebLogic 等特殊服务器的兼容性问题</li>
+ *   <li>合并普通参数和 multipart 表单参数</li>
+ * </ul>
+ *
+ * <p>反射调用设计：</p>
+ * <p>由于 OpenRASP 运行在 Java Agent 中，无法直接引用 Servlet API 类，
+ * 所有方法调用都通过 {@link Reflection} 工具类以反射方式执行，
+ * 实现与 Servlet API 的解耦。</p>
+ *
+ * @see AbstractRequest
+ * @see Reflection
  */
 public final class HttpServletRequest extends AbstractRequest {
+    /** 空参数 Map 常量 */
     private static final Map<String, String[]> EMPTY_PARAM = new HashMap<String, String[]>();
+    /** 版本号匹配正则 */
     private static final Pattern PATTERN = Pattern.compile("\\d+(\\.\\d+)*");
 
     /**
@@ -247,10 +263,10 @@ public final class HttpServletRequest extends AbstractRequest {
     }
 
     /**
-     * 根据服务器信息获取服务器类型
+     * 从服务器信息字符串中提取服务器类型
      *
-     * @param serverInfo 服务器信息
-     * @return 服务器类型
+     * @param serverInfo 服务器信息（如 "Apache Tomcat/9.0.0"）
+     * @return 服务器类型（"Tomcat"、"JBoss"、"Jetty" 或原始字符串）
      */
     public static String extractType(String serverInfo) {
         if (serverInfo == null) {

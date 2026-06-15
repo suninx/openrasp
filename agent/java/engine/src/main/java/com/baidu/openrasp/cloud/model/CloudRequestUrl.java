@@ -18,6 +18,22 @@ package com.baidu.openrasp.cloud.model;
 
 import com.baidu.openrasp.config.Config;
 
+/**
+ * 云控 API 地址常量接口
+ *
+ * 定义所有与云控中心通信的 REST API 端点:
+ *
+ * - /v1/agent/rasp: Agent 注册接口
+ * - /v1/agent/heartbeat: 心跳接口 (配置同步 + 插件更新)
+ * - /v1/agent/log/attack: 攻击告警日志上传
+ * - /v1/agent/log/policy: 策略违规日志上传
+ * - /v1/agent/log/plugin: 插件日志上传 (当前未启用)
+ * - /v1/agent/log/error: 运行异常日志上传
+ * - /v1/agent/report: 统计数据上报
+ * - /v1/agent/dependency: 依赖信息上报
+ *
+ * 基础地址由配置项 cloud.address 决定
+ */
 public interface CloudRequestUrl {
     String cloudAddress = Config.getConfig().getCloudAddress();
     String CLOUD_HEART_BEAT_URL = cloudAddress + "/v1/agent/heartbeat";

@@ -22,16 +22,36 @@ import com.baidu.openrasp.tool.model.ApplicationModel;
 import java.security.ProtectionDomain;
 
 /**
- * @description: undertow 服务器探测
- * @author: anyang
- * @create: 2019/02/22 10:26
+ * Undertow / Wildfly 服务器探测器
+ *
+ * 标识类: io/undertow/server/HttpHandler
+ * 版本获取: 通过反射调用 io.undertow.Version.getVersionString()
+ *
+ * Undertow 是 JBoss 开发的轻量级高性能 Web 服务器,
+ * 作为 Wildfly 应用服务器的默认 HTTP 处理引擎
+ *
+ * 与 JBoss EAP 的关系:
+ * - Wildfly 使用 Undertow 作为 Web 容器, JBoss EAP 使用传统 Web 容器
+ * - JBossEAPDetector 通过 isWildfly() 鉴别后, Wildfly 由此探测器负责
  */
 public class UndertowDetector extends ServerDetector {
+
+    /**
+     * 判断是否为 Undertow 标识类
+     * io.undertow.server.HttpHandler 是 Undertow HTTP 请求处理的核心接口
+     */
     @Override
     public boolean isClassMatched(String className) {
         return "io/undertow/server/HttpHandler".equals(className);
     }
 
+    /**
+     * 提取 Undertow 版本信息
+     *
+     * @param classLoader Undertow 类的 ClassLoader
+     * @param domain      保护域
+     * @return true 始终返回 true, 表示成功识别为 Undertow
+     */
     @Override
     public boolean handleServerInfo(ClassLoader classLoader, ProtectionDomain domain) {
         String version = "";
@@ -39,6 +59,7 @@ public class UndertowDetector extends ServerDetector {
             if (classLoader == null) {
                 classLoader = ClassLoader.getSystemClassLoader();
             }
+            // 通过反射加载 io.undertow.Version 类获取版本字符串
             Class clazz = classLoader.loadClass("io.undertow.Version");
             version = (String) Reflection.invokeMethod(null, clazz, "getVersionString", new Class[]{});
         } catch (Exception e) {

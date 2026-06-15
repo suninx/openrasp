@@ -27,19 +27,48 @@ import com.baidu.openrasp.tool.Reflection;
 import com.baidu.openrasp.tool.model.ApplicationModel;
 
 /**
- * Created by tyy on 9/5/17.
- * javax.servlet.http.HttpServletResponse类型响应的统一接口
+ * HTTP 响应封装类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>封装 javax.servlet.http.HttpServletResponse 对象</li>
+ *   <li>提供响应头操作接口（setHeader/getHeader 等）</li>
+ *   <li>实现请求阻断时的错误响应发送逻辑</li>
+ *   <li>根据 Content-Type 选择合适的阻断响应格式（JSON/XML/HTML）</li>
+ * </ul>
+ *
+ * <p>阻断响应策略：</p>
+ * <ul>
+ *   <li>JSON 请求 -> 返回 JSON 格式错误信息</li>
+ *   <li>XML 请求 -> 返回 XML 格式错误信息</li>
+ *   <li>其他请求 -> 返回 HTML 格式错误信息或重定向</li>
+ *   <li>XSS 检测 -> 替换响应体中的恶意内容</li>
+ * </ul>
+ *
+ * @see HookHandler#handleBlock(com.baidu.openrasp.plugin.checker.CheckParameter)
+ * @see Config#getBlockJson()
+ * @see Config#getBlockXml()
+ * @see Config#getBlockHtml()
  */
 public class HttpServletResponse {
 
+    /** 重定向状态码 */
     private static final int REDIRECT_STATUS_CODE = 302;
+    /** Content-Type 响应头键 */
     public static final String CONTENT_TYPE_HEADER_KEY = "Content-Type";
+    /** Content-Length 响应头键 */
     public static final String CONTENT_LENGTH_HEADER_KEY = "Content-Length";
+    /** 响应内容中的请求 ID 占位符 */
     public static final String CONTENT_TYPE_REPLACE_REQUEST_ID = "%request_id%";
+    /** HTML Content-Type 值 */
     public static final String CONTENT_TYPE_HTML_VALUE = "text/html";
+    /** JSON Content-Type 值 */
     public static final String CONTENT_TYPE_JSON_VALUE = "application/json";
+    /** XML Content-Type 值 */
     public static final String CONTENT_TYPE_XML_VALUE = "application/xml";
+    /** Text XML Content-Type 值 */
     public static final String CONTENT_TYPE_TEXT_XML = "text/xml";
+    /** 原始 HttpServletResponse 对象 */
     private Object response;
 
     /**
@@ -167,7 +196,19 @@ public class HttpServletResponse {
     }
 
     /**
-     * 返回异常信息
+     * 发送阻断错误响应
+     *
+     * <p>处理流程：</p>
+     * <ol>
+     *   <li>获取当前请求的 Content-Type</li>
+     *   <li>根据 Content-Type 选择阻断响应格式（JSON/XML/HTML）</li>
+     *   <li>替换响应模板中的 %request_id% 占位符</li>
+     *   <li>对于 XSS 检测，调用服务器特定的响应体替换逻辑</li>
+     *   <li>对于其他检测，重置响应缓冲区并发送错误响应</li>
+     *   <li>设置响应状态码（3xx 时设置 Location 头实现重定向）</li>
+     * </ol>
+     *
+     * @param parameter 检测参数对象
      */
     public void sendError(CheckParameter parameter) {
         if (response != null) {
@@ -211,7 +252,12 @@ public class HttpServletResponse {
     }
 
     /**
-     * 发送自定义错误处理脚本
+     * 发送响应内容
+     *
+     * <p>优先使用 PrintWriter（文本），其次使用 OutputStream（二进制）</p>
+     *
+     * @param content 响应内容
+     * @param close   是否关闭流
      */
     public void sendContent(String content, boolean close) {
         Object printer = null;
@@ -228,7 +274,12 @@ public class HttpServletResponse {
     }
 
     /**
-     * 获取响应发送脚本的ContentType类型
+     * 获取用于阻断响应的 Content-Type
+     *
+     * <p>优先使用响应的 Content-Type，如果为空则从请求的 Accept 头推断，
+     * 默认返回 text/html。</p>
+     *
+     * @return Content-Type 字符串
      */
     public String getResponseContentType() {
         String contentType = getContentType();

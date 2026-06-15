@@ -27,7 +27,26 @@ import java.util.jar.JarFile;
 import static com.baidu.openrasp.ModuleLoader.*;
 
 /**
- * Created by tyy on 19-2-26.
+ * 模块容器
+ *
+ * 职责:
+ * 1. 加载子模块 JAR 包并实例化模块入口类
+ * 2. 委托调用模块的 start/release 生命周期方法
+ * 3. 处理不同 JDK 版本的 ClassLoader 兼容性:
+ *    - JDK 8: 使用 URLClassLoader.addURL() 动态加载 JAR
+ *    - JDK 9+: 使用 appendToClassPathForInstrumentation() 方法
+ *    - WebLogic: 使用自定义 ClassLoader 的 addURL 方法
+ *
+ * 模块加载流程:
+ *   构造器:
+ *     -> 读取 JAR 的 MANIFEST.MF 获取模块名和入口类名
+ *     -> 根据 JDK 版本选择合适的 ClassLoader 加载方式
+ *     -> 实例化模块入口类 (Module 接口实现)
+ *   start():
+ *     -> 委托调用 module.start(mode, inst)
+ *
+ * @author tyy
+ * @create 2019-02-26
  */
 public class ModuleContainer implements Module {
 

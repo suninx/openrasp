@@ -30,9 +30,33 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.*;
 
 /**
- * Created by tyy on 19-10-22.
+ * 配置项枚举类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>定义所有可配置项的枚举常量</li>
+ *   <li>每个枚举值关联一个 {@link ConfigSetter} 实例，负责值的校验和设置</li>
+ *   <li>通过 isProperties 标记区分本地配置项和云控配置项</li>
+ * </ul>
+ *
+ * <p>设计模式：策略模式（Strategy Pattern）</p>
+ * <p>每个 ConfigItem 枚举值通过 ConfigSetter 实现不同的配置校验和设置逻辑，
+ * 避免了大量的 if-else 分支判断。</p>
+ *
+ * <p>配置项分类：</p>
+ * <ul>
+ *   <li>插件配置：plugin.timeout.millis, plugin.maxstack, plugin.filter 等</li>
+ *   <li>拦截配置：block.status_code, block.redirect_url, block.content_* 等</li>
+ *   <li>云控配置：cloud.enable, cloud.backend_url, cloud.app_id 等</li>
+ *   <li>日志配置：syslog.*, log.maxburst, log.maxbackup 等</li>
+ *   <li>检测配置：algorithm.config, ognl.expression.minlength 等</li>
+ * </ul>
+ *
+ * @see ConfigSetter
+ * @see Config
  */
 public enum ConfigItem {
+    /** 插件执行超时时间（毫秒），默认 100ms */
     PLUGIN_TIMEOUT_MILLIS(new ConfigSetter<String>("plugin.timeout.millis") {
         @Override
         public synchronized void setValue(String timeout) {
@@ -49,6 +73,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 需要忽略的 Hook 点列表（逗号分隔） */
     HOOKS_IGNORE(new ConfigSetter<String>("hooks.ignore") {
         @Override
         public synchronized void setValue(String ignoreHooks) {
@@ -61,6 +86,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 需要注入自定义 HTML 的 URL 前缀 */
     INJECT_URL_PREFIX(new ConfigSetter<String>("inject.urlprefix") {
         @Override
         public synchronized void setValue(String injectUrlPrefix) {
@@ -77,6 +103,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 请求参数编码 */
     REQUEST_PARAM_ENCODING(new ConfigSetter<String>("request.param_encoding") {
         @Override
         public synchronized void setValue(String requestParamEncoding) {
@@ -89,6 +116,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 请求体最大保存字节数，默认 12288 字节 */
     BODY_MAX_BYTES(new ConfigSetter<String>("body.maxbytes") {
         @Override
         public synchronized void setValue(String bodyMaxBytes) {
@@ -119,6 +147,7 @@ public enum ConfigItem {
     //     }
     // }),
 
+    /** 日志最大备份天数，默认 30 天 */
     LOG_MAX_BACKUP(new ConfigSetter<String>("log.maxbackup") {
         @Override
         public synchronized void setValue(String logMaxBackUp) {
@@ -135,6 +164,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 插件调用栈最大深度，默认 100 */
     PLUGIN_MAX_STACK(new ConfigSetter<String>("plugin.maxstack") {
         @Override
         public synchronized void setValue(String pluginMaxStack) {
@@ -151,6 +181,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** SQL LRU 缓存容量，默认 1024 */
     SQL_CACHE_CAPACITY(new ConfigSetter<String>("lru.max_size") {
         @Override
         public synchronized void setValue(String sqlCacheCapacity) {
@@ -175,6 +206,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 是否启用插件过滤（文件不存在时是否进入检测），默认 true */
     PLUGIN_FILTER(new ConfigSetter<String>("plugin.filter") {
         @Override
         public synchronized void setValue(String pluginFilter) {
@@ -187,6 +219,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** OGNL 表达式最小长度（用于 OGNL 注入检测），默认 30 */
     OGNL_EXPRESSION_MIN_LENGTH(new ConfigSetter<String>("ognl.expression.minlength") {
         @Override
         public synchronized void setValue(String ognlMinLength) {
@@ -203,6 +236,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** SQL 慢查询最小行数阈值，默认 500 */
     SQL_SLOW_QUERY_MIN_ROWS(new ConfigSetter<String>("sql.slowquery.min_rows") {
         @Override
         public synchronized void setValue(String sqlSlowQueryMinCount) {
@@ -219,6 +253,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 拦截响应状态码，默认 302 */
     BLOCK_STATUS_CODE(new ConfigSetter<String>("block.status_code") {
         @Override
         public synchronized void setValue(String blockStatusCode) {
@@ -235,6 +270,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 调试级别（0=关闭，>0=开启），默认 0 */
     DEBUG(new ConfigSetter<String>("debug.level") {
         @Override
         public synchronized void setValue(String debugLevel) {
@@ -254,6 +290,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 算法检测配置（JSON 格式），isProperties=false 表示非本地配置项 */
     ALGORITHM_CONFIG(new ConfigSetter<String>("algorithm.config") {
         @Override
         public synchronized void setValue(String json) {
@@ -279,6 +316,7 @@ public enum ConfigItem {
         }
     }, false),
 
+    /** 自定义客户端 IP 请求头名称，默认 "ClientIP" */
     CLIENT_IP_HEADER(new ConfigSetter<String>("clientip.header") {
         @Override
         public synchronized void setValue(String clientIp) {
@@ -291,6 +329,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 拦截后的重定向 URL */
     BLOCK_REDIRECT_URL(new ConfigSetter<String>("block.redirect_url") {
         @Override
         public synchronized void setValue(String blockUrl) {
@@ -306,6 +345,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** JSON 类型响应的拦截内容模板 */
     BLOCK_JSON(new ConfigSetter<String>("block.content_json") {
         @Override
         public synchronized void setValue(String blockJson) {
@@ -319,6 +359,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** XML 类型响应的拦截内容模板 */
     BLOCK_XML(new ConfigSetter<String>("block.content_xml") {
         @Override
         public synchronized void setValue(String blockXml) {
@@ -333,6 +374,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** HTML 类型响应的拦截内容模板 */
     BLOCK_HTML(new ConfigSetter<String>("block.content_html") {
         @Override
         public synchronized void setValue(String blockHtml) {
@@ -346,6 +388,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 云控开关，默认 false */
     CLOUD_SWITCH(new ConfigSetter<String>("cloud.enable") {
         @Override
         public synchronized void setValue(String cloudSwitch) {
@@ -358,6 +401,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 云控服务器地址 */
     CLOUD_ADDRESS(new ConfigSetter<String>("cloud.backend_url") {
         @Override
         public synchronized void setValue(String cloudAddress) {
@@ -370,6 +414,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 云控应用 ID */
     CLOUD_APPID(new ConfigSetter<String>("cloud.app_id") {
         @Override
         public synchronized void setValue(String cloudAppId) {
@@ -382,6 +427,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 云控应用密钥 */
     CLOUD_APPSECRET(new ConfigSetter<String>("cloud.app_secret") {
         @Override
         public synchronized void setValue(String cloudAppSecret) {
@@ -394,6 +440,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** RASP 实例唯一标识（运行时不可修改） */
     RASP_ID(new ConfigSetter<String>("rasp.id") {
         @Override
         public synchronized void setValue(String raspId) {
@@ -406,6 +453,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** Syslog 开关，默认 false */
     SYSLOG_ENABLE(new ConfigSetter<String>("syslog.enable") {
         @Override
         public synchronized void setValue(String syslogSwitch) {
@@ -418,6 +466,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** Syslog 服务器地址 */
     SYSLOG_URL(new ConfigSetter<String>("syslog.url") {
         @Override
         public synchronized void setValue(String syslogUrl) {
@@ -430,6 +479,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** Syslog 标签，默认 "OPENRASP" */
     SYSLOG_TAG(new ConfigSetter<String>("syslog.tag") {
         @Override
         public synchronized void setValue(String syslogTag) {
@@ -442,6 +492,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** Syslog facility 值（0-23），默认 1 */
     SYSLOG_FACILITY(new ConfigSetter<String>("syslog.facility") {
         @Override
         public synchronized void setValue(String syslogFacility) {
@@ -458,6 +509,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** Syslog 重连间隔（毫秒），默认 300000ms（5分钟） */
     SYSLOG_RECONNECT_INTERVAL(new ConfigSetter<String>("syslog.reconnect_interval") {
         @Override
         public synchronized void setValue(String syslogReconnectInterval) {
@@ -474,6 +526,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 日志每分钟最大突发数量，默认 100 */
     LOG_MAXBURST(new ConfigSetter<String>("log.maxburst") {
         @Override
         public synchronized void setValue(String logMaxBurst) {
@@ -490,6 +543,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 云控心跳间隔（秒，10-1800），默认 90s */
     HEARTBEAT_INTERVAL(new ConfigSetter<String>("cloud.heartbeat_interval") {
         @Override
         public synchronized void setValue(String heartbeatInterval) {
@@ -506,6 +560,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** Hook 白名单配置（URL 级别） */
     HOOK_WHITE(new ConfigSetter<Map<Object, Object>>("hook.white") {
         @Override
         public synchronized void setValue(Map<Object, Object> hookWhite) {
@@ -520,6 +575,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 是否禁用全部 Hook 点（云控使用），默认 true */
     HOOK_WHITE_ALL(new ConfigSetter<String>("hook.white.ALL") {
         @Override
         public synchronized void setValue(String hookWhiteAll) {
@@ -532,6 +588,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 是否启用 Java 反编译（用于代码审计），默认 false */
     DECOMPILE_ENABLE(new ConfigSetter<String>("decompile.enable") {
         @Override
         public synchronized void setValue(String decompileEnable) {
@@ -544,6 +601,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 自定义响应头配置 */
     RESPONSE_HEADERS(new ConfigSetter<Map<Object, Object>>("inject.custom_headers") {
         @Override
         public synchronized void setValue(Map<Object, Object> responseHeaders) {
@@ -580,6 +638,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 依赖检查上报间隔（秒，60-86400），默认 21600s（6小时） */
     DEPENDENCY_CHECK_INTERVAL(new ConfigSetter<String>("dependency_check.interval") {
         @Override
         public synchronized void setValue(String dependencyCheckInterval) {
@@ -596,6 +655,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 是否启用依赖检查，默认 false */
     DEPENDENCY_ENABLE(new ConfigSetter<String>("dependency_check.enable") {
         @Override
         public synchronized void setValue(String enable) {
@@ -608,6 +668,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 弱密码列表（用于服务器弱口令检测） */
     SECURITY_WEAK_PASSWORDS(new ConfigSetter<List<String>>("security.weak_passwords") {
         @Override
         public synchronized void setValue(List<String> securityWeakPasswords) {
@@ -635,6 +696,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** CPU 使用率阈值百分比（30-100），默认 90 */
     CPU_USAGE_PERCENT(new ConfigSetter<String>("cpu.usage.percent") {
         @Override
         public synchronized void setValue(String cpuUsagePercent) {
@@ -651,6 +713,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 是否启用 CPU 使用率熔断，默认 false */
     CPU_USAGE_ENABLE(new ConfigSetter<String>("cpu.usage.enable") {
         @Override
         public synchronized void setValue(String cpuUsageEnable) {
@@ -668,6 +731,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** CPU 使用率检查间隔（秒，1-1800），默认 5s */
     CPU_USAGE_INTERVAL(new ConfigSetter<String>("cpu.usage.interval") {
         @Override
         public synchronized void setValue(String cpuUsageCheckInterval) {
@@ -684,6 +748,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 是否验证 HTTPS 证书，默认 false */
     HTTPS_VERIFY_SSL(new ConfigSetter<String>("openrasp.ssl_verifypeer") {
         @Override
         public synchronized void setValue(String httpsVerifyPeer) {
@@ -696,6 +761,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 文件监控模式（jnotify/scan/disable），默认 scan */
     FILE_MONITOR_MODE(new ConfigSetter<String>("file_monitor.mode") {
         @Override
         public synchronized void setValue(String mode) {
@@ -718,6 +784,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 文件监控扫描间隔（秒），默认 3s */
     FILE_MONITOR_INTERVAL(new ConfigSetter<String>("file_monitor.interval") {
         @Override
         public synchronized void setValue(String interval) {
@@ -734,6 +801,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** IAST（交互式应用安全测试）开关，默认 false */
     IAST_ENABLE(new ConfigSetter<String>("iast.enable") {
         @Override
         public synchronized void setValue(String iastEnable) {
@@ -746,6 +814,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** LRU 内容匹配开关，默认 false */
     LRU_COMPARE_ENABLE(new ConfigSetter<String>("lru.compare_enable") {
         @Override
         public synchronized void setValue(String lruCompareEnable) {
@@ -762,6 +831,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** LRU 匹配最大字节数（1-102400），默认 10240 */
     LRU_COMPARE_LIMIT(new ConfigSetter<String>("lru.compare_limit") {
         @Override
         public synchronized void setValue(String lruCompareLimit) {
@@ -781,6 +851,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 响应采样间隔（秒，>=60），默认 60s */
     RESPONSE_SAMPLER_INTERVAL(new ConfigSetter<String>("response.sampler_interval") {
         @Override
         public synchronized void setValue(String interval) {
@@ -797,6 +868,7 @@ public enum ConfigItem {
         }
     }),
 
+    /** 响应采样突发数量，默认 5 */
     RESPONSE_SAMPLER_BURST(new ConfigSetter<String>("response.sampler_burst") {
         @Override
         public synchronized void setValue(String burst) {
@@ -813,16 +885,29 @@ public enum ConfigItem {
         }
     });
 
+    /**
+     * 构造函数
+     *
+     * @param setter 配置设置器
+     */
     ConfigItem(ConfigSetter setter) {
         this(setter, true);
     }
 
+    /**
+     * 构造函数
+     *
+     * @param setter      配置设置器
+     * @param isProperties 是否为本地配置项（true=从配置文件读取，false=仅通过云控或插件设置）
+     */
     ConfigItem(ConfigSetter setter, boolean isProperties) {
         this.isProperties = isProperties;
         this.setter = setter;
     }
 
+    /** 是否为本地配置项 */
     boolean isProperties;
+    /** 配置设置器，负责值的校验和设置 */
     ConfigSetter setter;
 
     @Override

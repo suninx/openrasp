@@ -36,14 +36,49 @@ import java.lang.instrument.Instrumentation;
 import java.lang.instrument.UnmodifiableClassException;
 
 /**
- * Created by tyy on 18-1-24.
+ * OpenRASP 引擎启动类
  *
- * OpenRasp 引擎启动类
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>实现 {@link Module} 接口，作为 Java Agent 的启动入口</li>
+ *   <li>按顺序初始化各个子系统：V8引擎、配置管理、插件系统、字节码转换器</li>
+ *   <li>管理引擎的生命周期（启动/释放）</li>
+ * </ul>
+ *
+ * <p>启动流程：</p>
+ * <ol>
+ *   <li>加载 V8 原生库（JavaScript 执行引擎）</li>
+ *   <li>加载配置文件（openrasp.yml）</li>
+ *   <li>缓存 RASP 构建信息（版本号、构建时间、Git提交）</li>
+ *   <li>初始化 JavaScript 插件系统</li>
+ *   <li>初始化检测器管理器（CheckerManager）</li>
+ *   <li>注册字节码转换器（CustomClassTransformer）</li>
+ *   <li>配置崩溃上报（CrashReporter）</li>
+ *   <li>清理临时目录</li>
+ * </ol>
+ *
+ * <p>设计模式：模板方法模式</p>
+ * <p>通过 Module 接口定义 start/release 生命周期方法，由 Agent 调用</p>
+ *
+ * @see Module
+ * @see CustomClassTransformer
+ * @see com.baidu.openrasp.plugin.checker.CheckerManager
  */
 public class EngineBoot implements Module {
 
+    /** 字节码转换器实例，用于注册和管理类转换 */
     private CustomClassTransformer transformer;
 
+    /**
+     * 引擎启动方法
+     *
+     * <p>由 Java Agent 的 premain/agentmain 方法调用，
+     * 完成所有子系统的初始化工作。</p>
+     *
+     * @param mode 启动模式（"premain" 或 "agentmain"）
+     * @param inst Instrumentation 实例，用于注册 ClassFileTransformer
+     * @throws Exception 初始化过程中的异常
+     */
     @Override
     public void start(String mode, Instrumentation inst) throws Exception {
         System.out.println("\n\n" +
@@ -84,6 +119,20 @@ public class EngineBoot implements Module {
         Logger.getLogger(EngineBoot.class.getName()).info(message);
     }
 
+    /**
+     * 引擎释放方法
+     *
+     * <p>清理所有子系统资源：</p>
+     * <ul>
+     *   <li>停止云控管理器</li>
+     *   <li>释放 CPU 监控</li>
+     *   <li>移除字节码转换器</li>
+     *   <li>销毁 V8 引擎</li>
+     *   <li>释放检测器资源</li>
+     * </ul>
+     *
+     * @param mode 释放模式
+     */
     @Override
     public void release(String mode) {
         CloudManager.stop();

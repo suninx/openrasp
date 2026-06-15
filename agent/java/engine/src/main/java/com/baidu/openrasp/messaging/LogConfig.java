@@ -22,15 +22,32 @@ import com.baidu.openrasp.config.Config;
 import java.net.URI;
 
 /**
- * Created by lxk on 17-4-10.
- * 用于导出日志配置
+ * 日志配置管理器
+ *
+ * 职责:
+ * 1. 初始化 Log4j 日志系统, 创建四种日志文件的 Appender:
+ *    - rasp.log: RASP 运行日志
+ *    - alarm.log: 攻击告警日志
+ *    - policy_alarm.log: 策略违规告警日志
+ *    - plugin.log: 插件运行日志
+ * 2. 为所有 Appender 添加限速过滤器 (BurstFilter)
+ * 3. 管理 Syslog 远程日志功能的开启和关闭
+ *
+ * 调用时机: Engine 模块初始化时调用 ConfigFileAppender()
+ *
+ * @author lxk
+ * @create 2017-04-10
  */
 public class LogConfig {
 
     /**
-     * 初始化log4j的logger
-     * 创建rasp.log、alarm.log、policy_alarm.log和plugin.log 的appender
-     * 为appender增加限速
+     * 初始化 Log4j 的 Logger 和 FileAppender
+     *
+     * 工作流程:
+     * 1. 为四种日志类型创建 FileAppender (基于日期滚动)
+     * 2. 为所有 Appender 添加令牌桶限速过滤器
+     *
+     * @throws Exception 初始化失败时抛出异常
      */
     public static void ConfigFileAppender() throws Exception {
         DynamicConfigAppender.initLog4jLogger();
@@ -39,7 +56,14 @@ public class LogConfig {
     }
 
     /**
-     * 管理syslog
+     * 管理 Syslog 远程日志功能
+     *
+     * 工作流程:
+     * 1. 先移除已有的 Syslog Appender (避免重复)
+     * 2. 如果配置启用了 Syslog, 则解析 URL 获取地址和端口
+     * 3. 创建新的 Syslog TCP Appender 连接远程日志服务器
+     *
+     * Syslog URL 格式: tcp://host:port
      */
     public static void syslogManager() {
         DynamicConfigAppender.removeSyslogAppender();

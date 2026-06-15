@@ -38,6 +38,15 @@ import static com.baidu.rasp.RaspError.*;
 
 /**
  * Created by OpenRASP on 5/11/17.
+ *
+ * 中文说明:
+ * App 是 RaspInstall.jar 的命令行入口, 负责解析 install/uninstall、server、
+ * baseDir、云控参数、attach 进程号和 keepConfig 等选项, 并根据系统平台
+ * 选择对应的 InstallerFactory 或 UninstallerFactory。
+ *
+ * 失败边界:
+ * 参数校验失败时抛出 RaspError 并输出错误码; attach 模式会在安装脚本处理后
+ * 调用 Attacher, 直接把 agent 注入已运行的 JVM。
  */
 public class App {
     public static String install;

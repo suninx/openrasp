@@ -20,8 +20,23 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * Created by tyy on 7/6/17.
- * json字符串格式化的工具类
+ * JSON 字符串处理工具类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>处理字符串中的 JSON 特殊字符转义</li>
+ *   <li>提供 JsonObject 元素的安全访问方法</li>
+ * </ul>
+ *
+ * <p>转义规则：</p>
+ * <ul>
+ *   <li>" -> \"</li>
+ *   <li>\ -> \\</li>
+ *   <li>/ -> \/</li>
+ *   <li>换行符 -> \n</li>
+ *   <li>回车符 -> \r</li>
+ *   <li>制表符 -> \t</li>
+ * </ul>
  */
 public class JsonStringify {
 

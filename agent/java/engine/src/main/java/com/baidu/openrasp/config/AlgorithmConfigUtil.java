@@ -31,10 +31,39 @@ import java.util.Set;
 import static com.baidu.openrasp.config.Config.MAX_LOG_REGEX_LENGTH;
 
 /**
- * Created by tyy on 19-11-5.
+ * 算法配置工具类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>解析 algorithm.config 配置中的 SQL 异常错误码配置</li>
+ *   <li>解析 algorithm.config 配置中的日志敏感信息正则表达式</li>
+ *   <li>将解析结果设置到 Config 全局配置中</li>
+ * </ul>
+ *
+ * <p>配置格式示例：</p>
+ * <pre>
+ * algorithm.config:
+ *   sql_exception:
+ *     mysql:
+ *       error_code: ["1064", "1105"]
+ *       error_state: ["42000"]
+ *   log_regex:
+ *     regex:
+ *       - name: "credit_card"
+ *         value: "\\d{16}"
+ * </pre>
+ *
+ * @see Config
+ * @see ConfigItem#ALGORITHM_CONFIG
  */
 public class AlgorithmConfigUtil {
 
+    /**
+     * 从算法配置中解析日志敏感信息正则表达式
+     *
+     * <p>解析 algorithmConfig.log_regex.regex 数组，
+     * 每个元素包含 name（正则名称）和 value（正则表达式）。</p>
+     */
     static void setLogRegexes() {
         JsonArray regexArray = null;
         JsonElement elements = ConfigurableChecker.getElement(Config.getConfig().algorithmConfig,
@@ -89,6 +118,14 @@ public class AlgorithmConfigUtil {
         return regexData;
     }
 
+    /**
+     * 从算法配置中解析 SQL 异常错误码
+     *
+     * <p>解析 algorithmConfig.sql_exception 对象，
+     * 按数据库类型（mysql/oracle/sqlserver 等）分别解析 error_code 和 error_state。</p>
+     *
+     * <p>用于 SQL 异常检测时过滤正常的数据库错误，减少误报。</p>
+     */
     static void setSqlErrorCodes() {
         Map<String, Set<String>> errorCodes = new HashMap<String, Set<String>>();
         Map<String, Set<String>> errorStates = new HashMap<String, Set<String>>();

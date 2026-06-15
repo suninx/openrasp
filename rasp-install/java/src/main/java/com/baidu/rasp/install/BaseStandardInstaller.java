@@ -36,6 +36,16 @@ import static com.baidu.rasp.RaspError.E10003;
 /**
  * Created by OpenRASP on 5/10/17.
  * All rights reserved
+ *
+ * 中文说明:
+ * BaseStandardInstaller 封装标准安装流程: 定位当前 RaspInstall 所在目录、
+ * 复制 rasp 目录到目标服务器、生成 openrasp.yml、修改启动脚本,
+ * 并在 attach 模式下调用 Attacher 注入当前进程。
+ *
+ * 关键副作用:
+ * 1. 已存在的 jar 会被移动到 jar_tmp, 避免直接覆盖运行中依赖。
+ * 2. 非首次安装会备份 openrasp.yml 到 openrasp.yml.bak。
+ * 3. modifyStartScript/getScript 由具体服务器安装器实现, 负责平台差异。
  */
 public abstract class BaseStandardInstaller implements Installer {
     private String serverName;
@@ -177,7 +187,7 @@ public abstract class BaseStandardInstaller implements Installer {
 
             // 配置云控
             setCloudConf();
-            // 配置其它选项            
+            // 配置其它选项
             if (App.debuglevel > 0) {
                 setRaspConfItem("debug.level", App.debuglevel, "# debug level");
             }

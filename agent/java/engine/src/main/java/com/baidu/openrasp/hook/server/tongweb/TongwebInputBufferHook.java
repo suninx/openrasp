@@ -37,9 +37,9 @@ public class TongwebInputBufferHook extends ServerInputHook {
     protected void hookMethod(CtClass ctClass) throws IOException, CannotCompileException, NotFoundException {
         String readByteSrc = getInvokeStaticSrc(ServerInputHook.class, "onInputStreamRead",
                 "$_,$0", int.class, Object.class);
-        insertAfter(ctClass, "readByte", "()I", readByteSrc);        
+        insertAfter(ctClass, "readByte", "()I", readByteSrc);
         String readSrc = getInvokeStaticSrc(ServerInputHook.class, "onInputStreamRead",
                 "$_,$0,$1,$2", int.class, Object.class, byte[].class, int.class);
-        insertAfter(ctClass, "read", "([BII)I", readSrc);       
+        insertAfter(ctClass, "read", "([BII)I", readSrc);
     }
 }

@@ -32,6 +32,19 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * 反射型 XSS 本地检测器。
+ *
+ * 中文说明:
+ * 该检测器读取算法配置中的 xss_userinput 规则, 从当前请求参数中筛选
+ * 达到最小长度且命中正则的输入值, 再判断响应内容是否反射了该值。
+ * 命中后会生成本地 AttackInfo, 并移除大体积响应内容以减少告警负载。
+ *
+ * 边界说明:
+ * WebSphere 下命中前会尝试 resetBuffer, 避免已经写出的响应体影响阻断页。
+ * exceedLengthCount 用于限制单次响应最多检查的疑似参数数量。
+ */
+
 public class XssChecker extends ConfigurableChecker {
     private static final String CONFIG_KEY_XSS_USER_INPUT = "xss_userinput";
     private static final String EXCEED_LENGTH_COUNT = "max_detection_num";

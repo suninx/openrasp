@@ -29,14 +29,41 @@ import static com.baidu.openrasp.Module.START_ACTION_INSTALL;
 import static com.baidu.openrasp.Module.START_MODE_NORMAL;
 
 /**
- * Created by tyy on 3/27/17.
- * 加载agent的入口类，先于主函数加载
+ * RASP Agent 入口类
+ *
+ * 职责:
+ * 作为 Java Agent 的入口, 在应用启动时先于主函数加载,
+ * 负责初始化 RASP 安全防护系统
+ *
+ * 两种加载模式:
+ * 1. premain: JVM 启动时通过 -javaagent 参数加载 (标准模式)
+ *    命令: java -javaagent:rasp.jar -jar app.jar
+ * 2. agentmain: 运行时通过 Attach API 动态加载
+ *    用于已运行的 JVM 进程
+ *
+ * 启动流程:
+ *   JVM 启动 -> premain()
+ *     -> JarFileHelper.addJarToBootstrap() (将 RASP JAR 加入 Bootstrap ClassPath)
+ *     -> readVersion() (读取版本信息和 PID)
+ *     -> ModuleLoader.load() (加载引擎模块)
+ *       -> ModuleContainer (加载 rasp-engine.jar)
+ *         -> Engine.start() (初始化 Hook、配置、检测引擎)
+ *
+ * @author tyy
+ * @create 2017-03-27
  */
 public class Agent {
 
+    /** 项目版本号 (从 MANIFEST.MF 读取) */
     public static String projectVersion;
+
+    /** 构建时间 (从 MANIFEST.MF 读取) */
     public static String buildTime;
+
+    /** Git 提交哈希 (从 MANIFEST.MF 读取) */
     public static String gitCommit;
+
+    /** 当前 JVM 进程 PID */
     public static int pid;
 
     public static void main(String[] args) {

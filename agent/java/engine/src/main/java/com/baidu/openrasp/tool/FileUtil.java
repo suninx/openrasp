@@ -27,8 +27,19 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 
 /**
- * Created by tyy on 4/7/17.
- * 文件工具类
+ * 文件操作工具类
+ *
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>提供文件读取功能</li>
+ *   <li>获取文件真实路径（处理符号链接、Windows ADS 等绕过）</li>
+ *   <li>获取 RASP 安装根目录</li>
+ *   <li>提供流复制功能</li>
+ * </ul>
+ *
+ * <p>安全考虑：</p>
+ * <p>getRealPath 方法处理了 Windows NTFS Alternate Data Streams (ADS) 的绕过问题，
+ * 通过截取 ::$ 前的路径获取真实文件位置。</p>
  */
 public class FileUtil {
     /**
@@ -86,6 +97,6 @@ public class FileUtil {
         while ((len = in.read(buffer)) > 0) {
             out.write(buffer, 0, len);
         }
-    } 
+    }
 
 }

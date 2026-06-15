@@ -24,9 +24,25 @@ import com.baidu.openrasp.tool.OSUtil;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * @description: 缓存云控数据
- * @author: anyang
- * @create: 2018/09/29 16:08
+ * 云控数据缓存模型 (单例)
+ *
+ * 职责:
+ * 缓存从云控中心获取的配置和插件数据, 作为 Agent 与云控之间的数据中转站
+ *
+ * 缓存内容:
+ * - plugin: 插件脚本内容 (JavaScript)
+ * - pluginVersion: 插件版本号
+ * - pluginMD5: 插件内容的 MD5 校验值
+ * - pluginName: 插件名称
+ * - configTime: 配置更新时间戳 (用于判断是否需要更新)
+ * - algorithmConfig: 算法配置 (检测规则)
+ * - raspId: Agent 唯一标识 (基于机器特征生成)
+ * - reportCache: 统计数据上报的 LRU 缓存 (最大 500 条)
+ *
+ * 线程安全: 使用静态内部类实现懒加载单例
+ *
+ * @author anyang
+ * @create 2018/09/29
  */
 public class CloudCacheModel {
 

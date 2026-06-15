@@ -18,7 +18,7 @@ public class Tongweb7OutputBufferHook extends ServerOutputCloseHook {
 	public boolean isClassMatched(String className) {
         return "com/tongweb/catalina/connector/OutputBuffer".equals(className);
     }
-    
+
 	@Override
 	protected void hookMethod(CtClass ctClass, String src) throws NotFoundException, CannotCompileException {
         insertBefore(ctClass, "close", "()V", src);

@@ -26,7 +26,22 @@ import java.net.MalformedURLException;
 import java.net.URL;
 
 /**
- * Created by lxk on 9/12/17.
+ * HTTP 客户端工具类
+ *
+ * 职责:
+ * 提供简单的 HTTP POST 请求能力, 用于向外部系统推送告警信息
+ *
+ * 特性:
+ * - 支持 HTTPS 连接 (可配置跳过证书验证)
+ * - 使用 application/json 作为请求内容类型
+ * - 支持 Keep-Alive 连接复用
+ *
+ * 注意: 此类是独立的 HTTP 工具类, 与 CloudHttp 不同:
+ * - CloudHttp: 用于云控中心通信, 包含认证头和 GZIP 解压
+ * - HttpClient: 用于通用的告警推送, 无认证, 更轻量
+ *
+ * @author lxk
+ * @create 2017-09-12
  */
 public class HttpClient {
 

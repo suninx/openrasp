@@ -30,25 +30,49 @@ import java.io.File;
 import java.security.ProtectionDomain;
 
 /**
- * Created by tyy on 19-2-12.
+ * IBM WebSphere Application Server 探测器
+ *
+ * 标识类: org/eclipse/core/launcher/Main (WebSphere 使用 Eclipse OSGi 框架启动)
+ * 版本获取: 解析 {WAS_INSTALL_ROOT}/properties/version/WAS.product XML 文件中的版本号
+ *
+ * WebSphere 是 IBM 推出的企业级 Java EE 应用服务器
+ *
+ * 版本信息来源:
+ * - 读取系统属性 was.install.root 获取安装根目录
+ * - 解析 WAS.product XML 配置文件获取 <product><version> 节点内容
+ * - 使用自定义 EntityResolver 忽略 DTD 校验, 避免网络请求
  */
 public class WebsphereDetector extends ServerDetector {
 
-
+    /** WebSphere 安装根目录的系统属性名 */
     private static final String WAS_INSTALL_ROOT = "was.install.root";
+
+    /** WAS.product 版本配置文件的相对路径 */
     private static final String WAS_VERSION_ROOT = File.separator + "properties" + File.separator + "version" + File.separator + "WAS.product";
 
+    /**
+     * 判断是否为 WebSphere 标识类
+     * WebSphere 基于 Eclipse OSGi 框架, 使用 org.eclipse.core.launcher.Main 作为入口
+     */
     @Override
     public boolean isClassMatched(String className) {
         return "org/eclipse/core/launcher/Main".equals(className);
     }
 
+    /**
+     * 提取 WebSphere 版本信息
+     *
+     * @param classLoader WebSphere 类的 ClassLoader
+     * @param domain      保护域
+     * @return true 始终返回 true, 表示成功识别为 WebSphere
+     */
     @Override
     public boolean handleServerInfo(ClassLoader classLoader, ProtectionDomain domain) {
         String version = "";
         try {
             String wasInstallRoot = System.getProperty(WAS_INSTALL_ROOT);
             if (wasInstallRoot != null) {
+                // 解析 WAS.product XML 配置文件
                 Document root = getXMLDocument(wasInstallRoot + WAS_VERSION_ROOT);
                 if (root != null) {
                     NodeList product = root.getElementsByTagName("product");
@@ -66,14 +90,20 @@ public class WebsphereDetector extends ServerDetector {
         }
         ApplicationModel.setServerInfo("websphere", version);
         return true;
-
     }
 
+    /**
+     * 解析 XML 文档, 使用自定义 EntityResolver 忽略 DTD 校验
+     *
+     * @param path XML 文件路径
+     * @return 解析后的 Document 对象, 失败返回 null
+     */
     private Document getXMLDocument(String path) {
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setValidating(false);
             DocumentBuilder builder = factory.newDocumentBuilder();
+            // 使用自定义 EntityResolver 忽略 DTD, 避免因网络不通导致解析失败
             builder.setEntityResolver(new IgnoreDTDEntityResolver());
             return builder.parse(new File(path));
         } catch (Exception e) {
@@ -82,6 +112,10 @@ public class WebsphereDetector extends ServerDetector {
         return null;
     }
 
+    /**
+     * 自定义 EntityResolver, 将所有 DTD 引用替换为空的 XML 声明
+     * 防止在离线环境中因无法访问 DTD 而导致 XML 解析失败
+     */
     class IgnoreDTDEntityResolver implements EntityResolver {
         @Override
         public InputSource resolveEntity(String publicId, String systemId) {

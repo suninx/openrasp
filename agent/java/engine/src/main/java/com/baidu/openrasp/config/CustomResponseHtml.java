@@ -28,9 +28,23 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * Created by tyy on 9/21/17.
+ * 自定义响应 HTML 注入管理类
  *
- * 自定义向返回页面中插入的内容
+ * <p>职责说明：</p>
+ * <ul>
+ *   <li>管理需要注入到 HTML 页面中的 JavaScript 脚本内容</li>
+ *   <li>监控 assets/inject.html 文件变化，支持热更新</li>
+ *   <li>提供单例访问接口</li>
+ * </ul>
+ *
+ * <p>使用场景：</p>
+ * <p>当配置了 inject.urlprefix 后，匹配的 HTML 响应会自动注入
+ * assets/inject.html 中的 JavaScript 代码，用于客户端安全检测。</p>
+ *
+ * <p>设计模式：单例模式 + 观察者模式</p>
+ *
+ * @see Config#getInjectUrlPrefix()
+ * @see Config#getCustomResponseScript()
  */
 public class CustomResponseHtml extends FileScanListener {
 

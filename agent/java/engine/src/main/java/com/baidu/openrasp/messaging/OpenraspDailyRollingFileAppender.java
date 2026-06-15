@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package com.baidu.openrasp.messaging;
 
 import org.apache.log4j.FileAppender;

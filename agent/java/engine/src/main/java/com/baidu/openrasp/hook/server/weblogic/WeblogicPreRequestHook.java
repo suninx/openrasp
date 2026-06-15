@@ -26,6 +26,12 @@ import javassist.NotFoundException;
  * @author anyang
  * @Description: TODO
  * @date 2018/8/27 20:09
+ *
+ * 中文说明: WeblogicPreRequestHook 定义具体拦截点、匹配目标类方法, 并把运行时参数转换为 OpenRASP 检测事件。
+ *
+ * 所属位置: agent/java/engine/src/main/java/com/baidu/openrasp/hook/server/weblogic/WeblogicPreRequestHook.java。
+ * 阅读重点: 关注目标类名、目标方法签名、参数下标、事件类型和异常兜底策略。
+ * 该注释只解释职责和边界, 不改变任何运行时逻辑。
  */
 @HookAnnotation
 public class WeblogicPreRequestHook extends ServerPreRequestHook {

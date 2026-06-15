@@ -17,15 +17,29 @@
 package com.baidu.openrasp.exceptions;
 
 /**
- * Created by tyy on 19-1-24.
- * 处理 Attach 模式启动情况下的异常信息
+ * Attach 模式启动异常类
+ *
+ * 职责:
+ * 处理 RASP Agent 通过 Attach 机制动态加载到运行中的 JVM 时发生的异常
+ *
+ * Attach 模式 vs Premain 模式:
+ * - Premain: JVM 启动时通过 -javaagent 参数加载, 是标准方式
+ * - Attach: JVM 运行时通过 Attach API 动态加载, 用于已运行的应用
+ *
+ * 常见异常场景:
+ * - 目标 JVM 不支持 Attach API
+ * - Agent JAR 路径无效
+ * - 权限不足无法 Attach
+ *
+ * @author tyy
+ * @create 2019-01-24
  */
 public class AttachRaspException extends RuntimeException {
 
     /**
-     * constructor
+     * 构造器
      *
-     * @param message Attach 启动异常信息
+     * @param message Attach 启动异常描述信息
      */
     public AttachRaspException(String message) {
         super(message);

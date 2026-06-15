@@ -31,6 +31,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * V8 插件执行期间可读取的请求上下文。
+ *
+ * 中文说明:
+ * Context 将 AbstractRequest 中的 URI、Header、参数、Body、服务器信息、
+ * 网卡信息和云控标识按 V8 约定拆成 string/object/buffer 三类 key。
+ * JavaScript 插件通过 native 层回调读取这些字段, 因此这里的 key 名和
+ * setKeys() 必须与 openrasp-v8 侧的上下文读取逻辑保持一致。
+ *
+ * 失败策略:
+ * 单个字段读取失败时返回空字符串或 null, 避免插件检查因为容器兼容差异中断。
+ */
+
 public class Context extends com.baidu.openrasp.v8.Context {
 
     public AbstractRequest request = null;
