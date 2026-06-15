@@ -23,10 +23,10 @@ import java.io.File;
 /**
  * Created by tyy on 19-2-26.
  *
- * 中文说明: Attacher 解析安装/卸载命令行参数, 调度平台相关安装器或卸载器并输出结果码。
+ * 中文说明: Attacher 只负责通过 Attach API 连接目标 JVM, 调用 loadAgent 注入或卸载 rasp.jar。
  *
  * 所属位置: rasp-install/java/src/main/java/com/baidu/rasp/Attacher.java。
- * 阅读重点: 关注公开入口、关键字段、调用方约束和失败时的降级行为。
+ * 阅读重点: 关注 pid/baseDir 入参、VirtualMachine.attach/loadAgent/detach 调用顺序和失败时的错误码封装。
  * 该注释只解释职责和边界, 不改变任何运行时逻辑。
  */
 public class Attacher {

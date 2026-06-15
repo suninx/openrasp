@@ -20,10 +20,10 @@ package com.baidu.rasp;
  * Created by OpenRASP on 7/28/17.
  * All rights reserved
  *
- * 中文说明: RaspError 解析安装/卸载命令行参数, 调度平台相关安装器或卸载器并输出结果码。
+ * 中文说明: RaspError 统一封装安装器错误码和异常信息, 便于命令行入口输出可诊断结果。
  *
  * 所属位置: rasp-install/java/src/main/java/com/baidu/rasp/RaspError.java。
- * 阅读重点: 关注公开入口、关键字段、调用方约束和失败时的降级行为。
+ * 阅读重点: 关注 E10001-E10007 错误码语义、构造函数传递方式和调用方如何组合错误上下文。
  * 该注释只解释职责和边界, 不改变任何运行时逻辑。
  */
 public class RaspError extends Exception {
@@ -48,4 +48,3 @@ public class RaspError extends Exception {
         super(cause);
     }
 }
-
